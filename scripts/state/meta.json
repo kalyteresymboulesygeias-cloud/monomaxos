@@ -1,60 +1,8 @@
 {
  "usage": {
-  "2026-11-17": {
-   "gemini": 11,
-   "unsplash": 3
-  },
-  "2026-11-18": {
+  "2026-12-01": {
    "gemini": 2,
-   "unsplash": 3
-  },
-  "2026-11-19": {
-   "gemini": 4,
-   "unsplash": 6
-  },
-  "2026-11-20": {
-   "gemini": 7,
-   "unsplash": 9
-  },
-  "2026-11-21": {
-   "gemini": 6,
-   "unsplash": 10
-  },
-  "2026-11-22": {
-   "gemini": 11,
-   "unsplash": 8
-  },
-  "2026-11-23": {
-   "gemini": 5,
-   "unsplash": 11
-  },
-  "2026-11-24": {
-   "gemini": 4,
-   "unsplash": 7
-  },
-  "2026-11-25": {
-   "gemini": 5,
-   "unsplash": 8
-  },
-  "2026-11-26": {
-   "gemini": 3,
-   "unsplash": 7
-  },
-  "2026-11-27": {
-   "gemini": 2,
-   "unsplash": 4
-  },
-  "2026-11-28": {
-   "gemini": 5,
-   "unsplash": 5
-  },
-  "2026-11-29": {
-   "gemini": 3,
-   "unsplash": 6
-  },
-  "2026-11-30": {
-   "gemini": 3,
-   "unsplash": 7
+   "unsplash": 2
   }
  },
  "health_first_run": "2026-11-09"
