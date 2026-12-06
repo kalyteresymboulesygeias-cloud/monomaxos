@@ -1,7 +1,11 @@
 import type { MetadataRoute } from "next";
 import { getCategories, getIndex, getPages, getPostsByCategory } from "@/lib/content";
 import { eortologioRedirectMap } from "@/lib/eortologio";
+import { athensToday } from "@/lib/namedays";
 import { siteUrl } from "@/lib/site";
+import { athensIso } from "@/lib/syndication";
+
+export const revalidate = 3600;
 
 function day(stamp: string | undefined) {
   return stamp ? stamp.slice(0, 10) : undefined;
@@ -23,6 +27,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   };
 
   add({ url: siteUrl("/"), lastModified: newest, changeFrequency: "daily", priority: 1 });
+  const today = athensToday();
+  add({
+    url: siteUrl("/eortologio-simera"),
+    lastModified: athensIso(`${today.year}-${String(today.month).padStart(2, "0")}-${String(today.day).padStart(2, "0")}T00:00:00`),
+    changeFrequency: "daily",
+    priority: 0.9,
+  });
 
   for (const page of pages) {
     add({
@@ -48,7 +59,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     if (redirected.has(post.slug)) continue;
     add({
       url: siteUrl(`/${post.slug}`),
-      lastModified: day(post.modified ?? post.date),
+      lastModified: athensIso(post.modified ?? post.date),
       changeFrequency: "monthly",
       priority: 0.8,
     });

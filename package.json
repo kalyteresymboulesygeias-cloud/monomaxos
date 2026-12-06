@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "node scripts/editorial-thumbs.mjs && next build",
-    "postbuild": "node scripts/ping-google.mjs",
+    "ping:websub": "node scripts/ping-google.mjs",
     "start": "next start",
     "lint": "eslint",
     "publish": "node scripts/publish-post.mjs",
