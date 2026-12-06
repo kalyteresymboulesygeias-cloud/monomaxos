@@ -1,4 +1,4 @@
-import { decode, getIndex, getPost, type IndexItem } from "@/lib/content";
+import { decode, getIndex, getPost, type IndexItem, type Post } from "@/lib/content";
 import { eortologioRedirectMap } from "@/lib/eortologio";
 import { mediaUrl } from "@/lib/media";
 import { SITE_ORIGIN, siteUrl } from "@/lib/site";
@@ -63,8 +63,7 @@ function articleUrl(slug: string) {
   return siteUrl(`/${slug}/`);
 }
 
-function summary(slug: string) {
-  const post = getPost(slug);
+function summary(post: Post | undefined) {
   if (!post) return "";
   const text = post.meta_description || post.excerpt?.rendered || "";
   return decode(text.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
@@ -103,18 +102,31 @@ export const WEBSUB_HUB = "https://pubsubhubbub.appspot.com/";
 /** Both feed URLs are public (/feed/ is the one the layout advertises), so both announce the hub. */
 export const FEED_PATHS = ["/rss.xml", "/feed/"] as const;
 
-function enclosure(post: IndexItem) {
-  const src = mediaUrl(getPost(post.slug)?.featured_image?.url ?? post.image ?? undefined);
+function enclosure(post: IndexItem, full: Post | undefined) {
+  const src = mediaUrl(full?.featured_image?.url ?? post.image ?? undefined);
   if (!src) return "";
   const url = new URL(src, SITE_ORIGIN).href;
   const type = /\.png(\?|$)/i.test(url) ? "png" : /\.webp(\?|$)/i.test(url) ? "webp" : "jpeg";
   return `\n      <enclosure url="${escapeXml(url)}" type="image/${type}" length="0" />`;
 }
 
+const feedCache = new Map<string, string>();
+
+/** Content only changes with a new deploy, so each feed is built once per server. */
 export function rssXml(selfPath: (typeof FEED_PATHS)[number] = "/rss.xml") {
+  let xml = feedCache.get(selfPath);
+  if (xml === undefined) {
+    xml = buildRssXml(selfPath);
+    feedCache.set(selfPath, xml);
+  }
+  return xml;
+}
+
+function buildRssXml(selfPath: string) {
   const items = publicPosts()
     .slice(0, 30)
     .map((post) => {
+      const full = getPost(post.slug);
       const link = articleUrl(post.slug);
       const published = new Date(publishedInstant(post.date)).toUTCString();
       return `    <item>
@@ -122,7 +134,7 @@ export function rssXml(selfPath: (typeof FEED_PATHS)[number] = "/rss.xml") {
       <link>${escapeXml(link)}</link>
       <guid isPermaLink="true">${escapeXml(link)}</guid>
       <pubDate>${published}</pubDate>
-      <description>${escapeXml(summary(post.slug))}</description>${enclosure(post)}
+      <description>${escapeXml(summary(full))}</description>${enclosure(post, full)}
     </item>`;
     })
     .join("\n");
