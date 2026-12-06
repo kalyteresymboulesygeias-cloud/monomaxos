@@ -24,7 +24,10 @@ const nextConfig: NextConfig = {
   },
   // Yearly nameday posts point to the permanent date page once it exists.
   async redirects() {
-    return eortologioRedirects();
+    return [
+      { source: "/poioi-giortazoyn-simera/", destination: "/eortologio-simera/", statusCode: 301 },
+      ...eortologioRedirects(),
+    ];
   },
   // Some Greek mobile networks refuse *.r2.dev, so uploads are proxied same-origin.
   async rewrites() {

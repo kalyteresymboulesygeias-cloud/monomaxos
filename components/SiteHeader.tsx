@@ -20,7 +20,13 @@ export default function SiteHeader({ categories }: { categories: NavCategory[] }
     <header className="border-b border-pine/15">
       <div className="bg-paper">
         <div className="mx-auto max-w-6xl px-4 pb-5 pt-4 text-center">
-          <p className="text-xs font-medium tracking-[0.16em] text-muted">{mastheadDate()}</p>
+          <p className="text-xs font-medium tracking-[0.16em] text-muted">
+            {mastheadDate()}
+            <span aria-hidden> · </span>
+            <Link href="/eortologio-simera/" className="text-pine underline-offset-4 hover:underline">
+              Ποιοι γιορτάζουν σήμερα
+            </Link>
+          </p>
           <Link href="/" className="mt-3 inline-flex items-center gap-3 text-pine">
             <span className="grid size-11 place-items-center rounded-md bg-pine font-serif text-2xl leading-none text-paper" aria-hidden>
               M

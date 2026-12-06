@@ -12,6 +12,9 @@ import { IMAGE_SIZES, STOCK_MAX_WIDTH } from "@/lib/images";
 import { mediaUrl, rewriteMedia } from "@/lib/media";
 import { optimizeArticleHtml } from "@/lib/optimize-html-images";
 import { SITE_ORIGIN, siteUrl } from "@/lib/site";
+import { athensIso } from "@/lib/syndication";
+
+const EORTOLOGIO_CATEGORY = 406;
 
 export function generateStaticParams() {
   return [...getPages().map((page) => ({ slug: page.slug })), ...getIndex().slice(0, 200).map((post) => ({ slug: post.slug }))];
@@ -23,11 +26,21 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const entry = getPost(slug) ?? getPage(slug);
   if (!entry) return {};
   const image = mediaUrl((entry as { featured_image?: { url: string } | null }).featured_image?.url);
+  const isPost = "categories" in entry;
   return {
     title: decode(entry.title.rendered),
     description: entry.meta_description ?? undefined,
     alternates: { canonical: `/${entry.slug}/` },
-    openGraph: { images: image ? [image] : undefined },
+    openGraph: {
+      images: image ? [image] : undefined,
+      ...(isPost
+        ? {
+            type: "article" as const,
+            publishedTime: athensIso(entry.date),
+            modifiedTime: athensIso(entry.modified || entry.date),
+          }
+        : {}),
+    },
   };
 }
 
@@ -63,15 +76,18 @@ export default async function Entry({ params }: { params: Promise<{ slug: string
   const jsonLd = [
     {
       "@context": "https://schema.org",
-      "@type": "Article",
+      "@type": "NewsArticle",
       headline: title,
       description: post.meta_description ?? undefined,
-      datePublished: post.date,
-      dateModified: post.modified || post.date,
-      mainEntityOfPage: url,
+      datePublished: athensIso(post.date),
+      dateModified: athensIso(post.modified || post.date),
+      mainEntityOfPage: { "@type": "WebPage", "@id": url },
+      url,
       image: image ? [new URL(image, SITE_ORIGIN).href] : undefined,
       inLanguage: "el",
-      publisher: { "@type": "Organization", name: "monomaxos.gr", url: SITE_ORIGIN },
+      articleSection: primary ? displayName(primary.name) : undefined,
+      author: { "@type": "Organization", name: "Σύνταξη Monomaxos.gr", url: SITE_ORIGIN },
+      publisher: { "@type": "Organization", name: "Monomaxos.gr", url: SITE_ORIGIN },
     },
     {
       "@context": "https://schema.org",
@@ -106,7 +122,7 @@ export default async function Entry({ params }: { params: Promise<{ slug: string
             ) : null}
             <h1 className="mt-3 text-balance font-serif text-4xl leading-[1.15] text-ink sm:text-5xl">{title}</h1>
             <p className="mt-4 text-sm text-muted">
-              <time dateTime={post.date}>{fmtDate(post.date)}</time>
+              <time dateTime={athensIso(post.date)}>{fmtDate(post.date)}</time>
             </p>
           </header>
           {image ? (
@@ -140,6 +156,14 @@ export default async function Entry({ params }: { params: Promise<{ slug: string
           ) : null}
           {showArticleAd ? <AdSlot format="article" slot={articleSlot} /> : null}
           <ArticleBody html={rewriteMedia(prepareContent(post.content.rendered))} />
+          {post.categories.includes(EORTOLOGIO_CATEGORY) ? (
+            <p className="mt-10 rounded-2xl bg-foam/40 px-6 py-5 text-base text-ink">
+              Τα ονόματα κάθε ημέρας, ανανεωμένα αυτόματα:{" "}
+              <Link href="/eortologio-simera/" className="font-medium text-pine underline hover:text-pine-deep">
+                Ποιοι γιορτάζουν σήμερα
+              </Link>
+            </p>
+          ) : null}
         </article>
         {showSideAd ? (
           <aside className="mt-10 hidden lg:mt-0 lg:block" aria-label="Διαφήμιση στη στήλη">
