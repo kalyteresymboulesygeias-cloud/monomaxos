@@ -51,6 +51,10 @@
   "2026-12-13": {
    "gemini": 3,
    "unsplash": 6
+  },
+  "2026-12-14": {
+   "gemini": 2,
+   "unsplash": 2
   }
  },
  "health_first_run": "2026-11-09"
