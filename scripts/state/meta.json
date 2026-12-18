@@ -1,9 +1,5 @@
 {
  "usage": {
-  "2026-12-04": {
-   "gemini": 3,
-   "unsplash": 6
-  },
   "2026-12-05": {
    "gemini": 3,
    "unsplash": 6
@@ -55,6 +51,10 @@
   "2026-12-17": {
    "gemini": 4,
    "unsplash": 10
+  },
+  "2026-12-18": {
+   "gemini": 1,
+   "unsplash": 2
   }
  },
  "health_first_run": "2026-11-09"
